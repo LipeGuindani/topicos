@@ -1,0 +1,589 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "Biblioteca API — Tópicos Especiais",
+    "description": "Coleção completa da API REST da Biblioteca desenvolvida com Dart + Shelf.\n\nTema: Biblioteca (Autores × Livros)\nRelacionamento: 1:N — Um Autor possui vários Livros\n\nEntidades:\n- **Autor** (entidade pai): id, nome, nacionalidade, anoNascimento\n- **Livro** (entidade filho): id, titulo, genero, anoPublicacao, isbn, autorId\n\nTotal de rotas: 11\n\nPara executar localmente, inicie o servidor com:\n```\ndart run bin/server.dart\n```\nO servidor estará disponível em http://localhost:8080",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string",
+      "description": "URL base da API. Altere conforme o ambiente (local, staging, produção)."
+    }
+  ],
+  "item": [
+    {
+      "name": "Autores",
+      "description": "Operações CRUD completas para a entidade Autor (entidade pai no relacionamento 1:N com Livros).\n\nUm Autor possui os seguintes atributos:\n- **id** (int): Identificador único gerado automaticamente\n- **nome** (string): Nome completo do autor\n- **nacionalidade** (string): Nacionalidade do autor\n- **anoNascimento** (int): Ano de nascimento do autor",
+      "item": [
+        {
+          "name": "Listar todos os autores",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/autores",
+              "host": ["{{base_url}}"],
+              "path": ["autores"]
+            },
+            "description": "**GET /autores**\n\nRetorna uma lista com todos os autores cadastrados no sistema.\n\n**Resposta de sucesso:** `200 OK` com array JSON contendo todos os autores.\n\n**Exemplo de resposta:**\n```json\n[\n  {\n    \"id\": 1,\n    \"nome\": \"Machado de Assis\",\n    \"nacionalidade\": \"Brasileiro\",\n    \"anoNascimento\": 1839\n  }\n]\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK — Lista de autores",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/autores",
+                  "host": ["{{base_url}}"],
+                  "path": ["autores"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": 1,\n    \"nome\": \"Machado de Assis\",\n    \"nacionalidade\": \"Brasileiro\",\n    \"anoNascimento\": 1839\n  },\n  {\n    \"id\": 2,\n    \"nome\": \"Clarice Lispector\",\n    \"nacionalidade\": \"Brasileira\",\n    \"anoNascimento\": 1920\n  },\n  {\n    \"id\": 3,\n    \"nome\": \"Jorge Amado\",\n    \"nacionalidade\": \"Brasileiro\",\n    \"anoNascimento\": 1912\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Buscar autor por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/autores/1",
+              "host": ["{{base_url}}"],
+              "path": ["autores", "1"]
+            },
+            "description": "**GET /autores/:id**\n\nBusca e retorna um autor específico pelo seu ID.\n\n**Parâmetros de rota:**\n- `id` (int): Identificador único do autor\n\n**Resposta de sucesso:** `200 OK` com o objeto JSON do autor.\n\n**Resposta de erro:** `404 Not Found` se o autor não existir.\n\n**Exemplo de resposta (200):**\n```json\n{\n  \"id\": 1,\n  \"nome\": \"Machado de Assis\",\n  \"nacionalidade\": \"Brasileiro\",\n  \"anoNascimento\": 1839\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK — Autor encontrado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/autores/1",
+                  "host": ["{{base_url}}"],
+                  "path": ["autores", "1"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"id\": 1,\n  \"nome\": \"Machado de Assis\",\n  \"nacionalidade\": \"Brasileiro\",\n  \"anoNascimento\": 1839\n}"
+            },
+            {
+              "name": "404 Not Found — Autor não encontrado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/autores/999",
+                  "host": ["{{base_url}}"],
+                  "path": ["autores", "999"]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"erro\": \"Autor com ID 999 não encontrado.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Criar novo autor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Carlos Drummond de Andrade\",\n  \"nacionalidade\": \"Brasileiro\",\n  \"anoNascimento\": 1902\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/autores",
+              "host": ["{{base_url}}"],
+              "path": ["autores"]
+            },
+            "description": "**POST /autores**\n\nCria um novo autor no sistema. O ID é gerado automaticamente pelo servidor.\n\n**Campos obrigatórios no corpo (JSON):**\n- `nome` (string): Nome completo do autor\n- `nacionalidade` (string): Nacionalidade do autor\n- `anoNascimento` (int): Ano de nascimento do autor\n\n**Resposta de sucesso:** `201 Created` com o objeto JSON do autor criado.\n\n**Resposta de erro:** `400 Bad Request` se campos obrigatórios estiverem ausentes ou inválidos."
+          },
+          "response": [
+            {
+              "name": "201 Created — Autor criado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nome\": \"Carlos Drummond de Andrade\",\n  \"nacionalidade\": \"Brasileiro\",\n  \"anoNascimento\": 1902\n}"
+                },
+                "url": {"raw": "{{base_url}}/autores", "host": ["{{base_url}}"], "path": ["autores"]}
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"id\": 4,\n  \"nome\": \"Carlos Drummond de Andrade\",\n  \"nacionalidade\": \"Brasileiro\",\n  \"anoNascimento\": 1902\n}"
+            },
+            {
+              "name": "400 Bad Request — Campos obrigatórios ausentes",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nome\": \"Autor Incompleto\"\n}"
+                },
+                "url": {"raw": "{{base_url}}/autores", "host": ["{{base_url}}"], "path": ["autores"]}
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"erro\": \"Campos obrigatórios ausentes.\",\n  \"camposObrigatorios\": [\"nome\", \"nacionalidade\", \"anoNascimento\"]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar autor",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Machado de Assis\",\n  \"nacionalidade\": \"Brasileiro\",\n  \"anoNascimento\": 1839\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/autores/1",
+              "host": ["{{base_url}}"],
+              "path": ["autores", "1"]
+            },
+            "description": "**PUT /autores/:id**\n\nAtualiza os dados de um autor existente. Todos os campos são opcionais — apenas os campos fornecidos serão atualizados.\n\n**Parâmetros de rota:**\n- `id` (int): Identificador único do autor a ser atualizado\n\n**Campos opcionais no corpo (JSON):**\n- `nome` (string): Novo nome do autor\n- `nacionalidade` (string): Nova nacionalidade\n- `anoNascimento` (int): Novo ano de nascimento\n\n**Resposta de sucesso:** `200 OK` com o objeto JSON do autor atualizado.\n\n**Resposta de erro:** `404 Not Found` se o autor não existir."
+          },
+          "response": [
+            {
+              "name": "200 OK — Autor atualizado",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nome\": \"Machado de Assis\",\n  \"nacionalidade\": \"Brasileiro\",\n  \"anoNascimento\": 1839\n}"
+                },
+                "url": {"raw": "{{base_url}}/autores/1", "host": ["{{base_url}}"], "path": ["autores", "1"]}
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"id\": 1,\n  \"nome\": \"Machado de Assis\",\n  \"nacionalidade\": \"Brasileiro\",\n  \"anoNascimento\": 1839\n}"
+            }
+          ]
+        },
+        {
+          "name": "Remover autor",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/autores/4",
+              "host": ["{{base_url}}"],
+              "path": ["autores", "4"]
+            },
+            "description": "**DELETE /autores/:id**\n\nRemove permanentemente um autor do sistema pelo seu ID.\n\n**Parâmetros de rota:**\n- `id` (int): Identificador único do autor a ser removido\n\n**Resposta de sucesso:** `204 No Content` — sem corpo na resposta.\n\n**Resposta de erro:** `404 Not Found` se o autor não existir."
+          },
+          "response": [
+            {
+              "name": "204 No Content — Autor removido",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {"raw": "{{base_url}}/autores/4", "host": ["{{base_url}}"], "path": ["autores", "4"]}
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "404 Not Found — Autor não encontrado",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {"raw": "{{base_url}}/autores/999", "host": ["{{base_url}}"], "path": ["autores", "999"]}
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"erro\": \"Autor com ID 999 não encontrado.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Livros",
+      "description": "Operações CRUD completas para a entidade Livro (entidade filho no relacionamento 1:N com Autores).\n\nUm Livro possui os seguintes atributos:\n- **id** (int): Identificador único gerado automaticamente\n- **titulo** (string): Título do livro\n- **genero** (string): Gênero literário\n- **anoPublicacao** (int): Ano de publicação\n- **isbn** (string): Código ISBN do livro\n- **autorId** (int): ID do autor ao qual o livro pertence (chave estrangeira)",
+      "item": [
+        {
+          "name": "Listar todos os livros",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/livros",
+              "host": ["{{base_url}}"],
+              "path": ["livros"]
+            },
+            "description": "**GET /livros**\n\nRetorna uma lista com todos os livros cadastrados no sistema, independentemente do autor.\n\n**Resposta de sucesso:** `200 OK` com array JSON contendo todos os livros.\n\n**Exemplo de resposta:**\n```json\n[\n  {\n    \"id\": 1,\n    \"titulo\": \"Dom Casmurro\",\n    \"genero\": \"Romance\",\n    \"anoPublicacao\": 1899,\n    \"isbn\": \"978-85-359-0277-5\",\n    \"autorId\": 1\n  }\n]\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK — Lista de livros",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {"raw": "{{base_url}}/livros", "host": ["{{base_url}}"], "path": ["livros"]}
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "[\n  {\n    \"id\": 1,\n    \"titulo\": \"Dom Casmurro\",\n    \"genero\": \"Romance\",\n    \"anoPublicacao\": 1899,\n    \"isbn\": \"978-85-359-0277-5\",\n    \"autorId\": 1\n  },\n  {\n    \"id\": 2,\n    \"titulo\": \"Memórias Póstumas de Brás Cubas\",\n    \"genero\": \"Romance\",\n    \"anoPublicacao\": 1881,\n    \"isbn\": \"978-85-359-0278-2\",\n    \"autorId\": 1\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Buscar livro por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/livros/1",
+              "host": ["{{base_url}}"],
+              "path": ["livros", "1"]
+            },
+            "description": "**GET /livros/:id**\n\nBusca e retorna um livro específico pelo seu ID.\n\n**Parâmetros de rota:**\n- `id` (int): Identificador único do livro\n\n**Resposta de sucesso:** `200 OK` com o objeto JSON do livro.\n\n**Resposta de erro:** `404 Not Found` se o livro não existir.\n\n**Exemplo de resposta (200):**\n```json\n{\n  \"id\": 1,\n  \"titulo\": \"Dom Casmurro\",\n  \"genero\": \"Romance\",\n  \"anoPublicacao\": 1899,\n  \"isbn\": \"978-85-359-0277-5\",\n  \"autorId\": 1\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK — Livro encontrado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {"raw": "{{base_url}}/livros/1", "host": ["{{base_url}}"], "path": ["livros", "1"]}
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"id\": 1,\n  \"titulo\": \"Dom Casmurro\",\n  \"genero\": \"Romance\",\n  \"anoPublicacao\": 1899,\n  \"isbn\": \"978-85-359-0277-5\",\n  \"autorId\": 1\n}"
+            },
+            {
+              "name": "404 Not Found — Livro não encontrado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {"raw": "{{base_url}}/livros/999", "host": ["{{base_url}}"], "path": ["livros", "999"]}
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"erro\": \"Livro com ID 999 não encontrado.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Listar livros de um autor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/autores/1/livros",
+              "host": ["{{base_url}}"],
+              "path": ["autores", "1", "livros"]
+            },
+            "description": "**GET /autores/:id/livros**\n\nRetorna todos os livros pertencentes a um autor específico. Esta é a rota que representa o relacionamento 1:N entre Autores e Livros.\n\n**Parâmetros de rota:**\n- `id` (int): Identificador único do autor pai\n\n**Resposta de sucesso:** `200 OK` com array JSON contendo os livros do autor (pode ser vazio `[]`).\n\n**Resposta de erro:** `404 Not Found` se o autor não existir.\n\n**Exemplo de resposta (200):**\n```json\n[\n  {\n    \"id\": 1,\n    \"titulo\": \"Dom Casmurro\",\n    \"genero\": \"Romance\",\n    \"anoPublicacao\": 1899,\n    \"isbn\": \"978-85-359-0277-5\",\n    \"autorId\": 1\n  }\n]\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK — Livros do autor",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {"raw": "{{base_url}}/autores/1/livros", "host": ["{{base_url}}"], "path": ["autores", "1", "livros"]}
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "[\n  {\n    \"id\": 1,\n    \"titulo\": \"Dom Casmurro\",\n    \"genero\": \"Romance\",\n    \"anoPublicacao\": 1899,\n    \"isbn\": \"978-85-359-0277-5\",\n    \"autorId\": 1\n  },\n  {\n    \"id\": 2,\n    \"titulo\": \"Memórias Póstumas de Brás Cubas\",\n    \"genero\": \"Romance\",\n    \"anoPublicacao\": 1881,\n    \"isbn\": \"978-85-359-0278-2\",\n    \"autorId\": 1\n  },\n  {\n    \"id\": 3,\n    \"titulo\": \"Quincas Borba\",\n    \"genero\": \"Romance\",\n    \"anoPublicacao\": 1891,\n    \"isbn\": \"978-85-359-0279-9\",\n    \"autorId\": 1\n  }\n]"
+            },
+            {
+              "name": "404 Not Found — Autor não encontrado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {"raw": "{{base_url}}/autores/999/livros", "host": ["{{base_url}}"], "path": ["autores", "999", "livros"]}
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"erro\": \"Autor com ID 999 não encontrado.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Criar novo livro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Capitães da Areia\",\n  \"genero\": \"Romance\",\n  \"anoPublicacao\": 1937,\n  \"isbn\": \"978-85-359-0284-3\",\n  \"autorId\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/livros",
+              "host": ["{{base_url}}"],
+              "path": ["livros"]
+            },
+            "description": "**POST /livros**\n\nCria um novo livro no sistema. O ID é gerado automaticamente pelo servidor. O campo `autorId` deve referenciar um autor existente.\n\n**Campos obrigatórios no corpo (JSON):**\n- `titulo` (string): Título do livro\n- `genero` (string): Gênero literário\n- `anoPublicacao` (int): Ano de publicação\n- `isbn` (string): Código ISBN\n- `autorId` (int): ID do autor ao qual o livro pertence\n\n**Resposta de sucesso:** `201 Created` com o objeto JSON do livro criado.\n\n**Resposta de erro:**\n- `400 Bad Request` se campos obrigatórios estiverem ausentes ou inválidos\n- `404 Not Found` se o `autorId` não corresponder a um autor existente"
+          },
+          "response": [
+            {
+              "name": "201 Created — Livro criado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"titulo\": \"Capitães da Areia\",\n  \"genero\": \"Romance\",\n  \"anoPublicacao\": 1937,\n  \"isbn\": \"978-85-359-0284-3\",\n  \"autorId\": 3\n}"
+                },
+                "url": {"raw": "{{base_url}}/livros", "host": ["{{base_url}}"], "path": ["livros"]}
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"id\": 7,\n  \"titulo\": \"Capitães da Areia\",\n  \"genero\": \"Romance\",\n  \"anoPublicacao\": 1937,\n  \"isbn\": \"978-85-359-0284-3\",\n  \"autorId\": 3\n}"
+            },
+            {
+              "name": "400 Bad Request — Campos obrigatórios ausentes",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"titulo\": \"Livro Incompleto\"\n}"
+                },
+                "url": {"raw": "{{base_url}}/livros", "host": ["{{base_url}}"], "path": ["livros"]}
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"erro\": \"Campos obrigatórios ausentes.\",\n  \"camposObrigatorios\": [\"titulo\", \"genero\", \"anoPublicacao\", \"isbn\", \"autorId\"]\n}"
+            },
+            {
+              "name": "404 Not Found — Autor não encontrado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"titulo\": \"Livro Teste\",\n  \"genero\": \"Romance\",\n  \"anoPublicacao\": 2024,\n  \"isbn\": \"000-00-000-0000-0\",\n  \"autorId\": 999\n}"
+                },
+                "url": {"raw": "{{base_url}}/livros", "host": ["{{base_url}}"], "path": ["livros"]}
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"erro\": \"Autor com ID 999 não encontrado. Informe um autorId válido.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar livro",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Dom Casmurro\",\n  \"genero\": \"Romance Realista\",\n  \"anoPublicacao\": 1899,\n  \"isbn\": \"978-85-359-0277-5\",\n  \"autorId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/livros/1",
+              "host": ["{{base_url}}"],
+              "path": ["livros", "1"]
+            },
+            "description": "**PUT /livros/:id**\n\nAtualiza os dados de um livro existente. Todos os campos são opcionais — apenas os campos fornecidos serão atualizados.\n\n**Parâmetros de rota:**\n- `id` (int): Identificador único do livro a ser atualizado\n\n**Campos opcionais no corpo (JSON):**\n- `titulo` (string): Novo título\n- `genero` (string): Novo gênero\n- `anoPublicacao` (int): Novo ano de publicação\n- `isbn` (string): Novo ISBN\n- `autorId` (int): Novo ID do autor (deve existir)\n\n**Resposta de sucesso:** `200 OK` com o objeto JSON do livro atualizado.\n\n**Resposta de erro:** `404 Not Found` se o livro ou o novo autor não existirem."
+          },
+          "response": [
+            {
+              "name": "200 OK — Livro atualizado",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"titulo\": \"Dom Casmurro\",\n  \"genero\": \"Romance Realista\",\n  \"anoPublicacao\": 1899,\n  \"isbn\": \"978-85-359-0277-5\",\n  \"autorId\": 1\n}"
+                },
+                "url": {"raw": "{{base_url}}/livros/1", "host": ["{{base_url}}"], "path": ["livros", "1"]}
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"id\": 1,\n  \"titulo\": \"Dom Casmurro\",\n  \"genero\": \"Romance Realista\",\n  \"anoPublicacao\": 1899,\n  \"isbn\": \"978-85-359-0277-5\",\n  \"autorId\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Remover livro",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/livros/6",
+              "host": ["{{base_url}}"],
+              "path": ["livros", "6"]
+            },
+            "description": "**DELETE /livros/:id**\n\nRemove permanentemente um livro do sistema pelo seu ID.\n\n**Parâmetros de rota:**\n- `id` (int): Identificador único do livro a ser removido\n\n**Resposta de sucesso:** `204 No Content` — sem corpo na resposta.\n\n**Resposta de erro:** `404 Not Found` se o livro não existir."
+          },
+          "response": [
+            {
+              "name": "204 No Content — Livro removido",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {"raw": "{{base_url}}/livros/6", "host": ["{{base_url}}"], "path": ["livros", "6"]}
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "404 Not Found — Livro não encontrado",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {"raw": "{{base_url}}/livros/999", "host": ["{{base_url}}"], "path": ["livros", "999"]}
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"erro\": \"Livro com ID 999 não encontrado.\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
